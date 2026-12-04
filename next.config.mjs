@@ -2,7 +2,9 @@
 /** @type {import("next").NextConfig} */
 const config = {
   poweredByHeader: false,
-  experimental: { serverActions: { bodySizeLimit: "21mb" } },
+  // Set NEXT_PUBLIC_BASE_PATH=/demia-os to serve under a sub-path (e.g. braind.am/demia-os via a rewrite).
+  basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined,
+  experimental: { serverActions: { bodySizeLimit: "21mb", allowedOrigins: (process.env.ALLOWED_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean) } },
   async headers() {
     return [{ source: "/(.*)", headers: [
       { key: "X-Frame-Options", value: "DENY" },

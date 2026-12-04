@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base";
 import Link from "next/link";
 import Image from "next/image";
 import type { Prisma } from "@prisma/client";
@@ -38,7 +39,7 @@ export default async function Products({ searchParams }: { searchParams: Promise
             return (
               <Link key={s.id} href={`/products/${s.id}`} className="group">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-[var(--radius-card)] bg-stone">
-                  {s.imageUrl ? <Image src={s.imageUrl} alt={s.name} fill sizes="(min-width:1280px) 25vw, 50vw" className="object-cover object-top transition duration-700 group-hover:scale-[1.03]" /> : <div className="flex h-full items-center justify-center text-[12px] text-faint">No image</div>}
+                  {s.imageUrl ? <Image src={withBase(s.imageUrl)} alt={s.name} fill sizes="(min-width:1280px) 25vw, 50vw" className="object-cover object-top transition duration-700 group-hover:scale-[1.03]" /> : <div className="flex h-full items-center justify-center text-[12px] text-faint">No image</div>}
                   <div className="absolute top-3 left-3 flex gap-1.5"><Badge tone="ink" dot={false}>{humanize(s.designStage)}</Badge>{s.isDemo && <span className="rounded bg-paper/80 px-1"><DemoBadge /></span>}</div>
                 </div>
                 <div className="mt-3 flex items-start justify-between gap-2 px-1">

@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base";
 import Link from "next/link";
 import { requireActor } from "@/server/session";
 import { prisma } from "@/server/db";
@@ -21,7 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <div className="lg:pl-[248px]">
         <header className="glass sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-black/[0.06] px-5 lg:px-10">
           <Link href="/" className="text-ink lg:hidden" aria-label="Home"><DemiaLogo className="h-4 w-auto" /></Link>
-          <form action="/search" className="relative max-w-md flex-1" role="search">
+          <form action={withBase("/search")} className="relative max-w-md flex-1" role="search">
             <svg viewBox="0 0 24 24" className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-mute" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg>
             <input name="q" placeholder="Search SKU, style, PO, order, document…" aria-label="Global search" className="h-9 w-full rounded-full bg-black/[0.05] pr-4 pl-9 text-[13.5px] outline-none placeholder:text-mute focus:bg-paper focus:ring-2 focus:ring-black/10" />
           </form>

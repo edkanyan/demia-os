@@ -16,6 +16,7 @@ import * as proc from "@/server/services/procurement";
 import * as inv from "@/server/services/inventory";
 import * as sales from "@/server/services/sales";
 import { prisma } from "@/server/db";
+import { BASE_PATH } from "@/lib/base";
 import * as rec from "@/server/services/records";
 
 export type ActionState = { ok: boolean; message: string; at?: number } | null;
@@ -42,8 +43,9 @@ async function me() { const a = await getActor(); if (!a) throw new DomainError(
 export async function loginAction(_: ActionState, fd: FormData): Promise<ActionState> {
   try {
     const { token, expiresAt } = await login(s(fd, "email"), String(fd.get("password") ?? ""));
-    (await cookies()).set(SESSION_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", expires: expiresAt });
+    (await cookies()).set(SESSION_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: BASE_PATH || "/", expires: expiresAt });
   } catch (e) {
+    if (!(e instanceof DomainError)) console.error("login failed", e);
     return { ok: false, message: e instanceof DomainError ? e.message : "Sign-in failed" };
   }
   redirect("/");
@@ -52,7 +54,7 @@ export async function logoutAction() {
   const c = await cookies();
   const t = c.get(SESSION_COOKIE)?.value;
   if (t) await logout(t);
-  c.delete(SESSION_COOKIE);
+  c.delete({ name: SESSION_COOKIE, path: BASE_PATH || "/" });
   redirect("/login");
 }
 

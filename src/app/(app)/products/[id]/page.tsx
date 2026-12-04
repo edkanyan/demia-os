@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -58,7 +59,7 @@ export default async function StylePage({ params, searchParams }: { params: Prom
         actions={<><Badge tone="ink" dot={false}>{humanize(s.designStage)}</Badge><Badge>{humanize(s.status)}</Badge></>} />
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <div className="space-y-4">
-          <div className="relative aspect-[3/4] overflow-hidden rounded-[var(--radius-card)] bg-stone">{s.imageUrl && <Image src={s.imageUrl} alt={s.name} fill sizes="320px" className="object-cover object-top" priority />}</div>
+          <div className="relative aspect-[3/4] overflow-hidden rounded-[var(--radius-card)] bg-stone">{s.imageUrl && <Image src={withBase(s.imageUrl)} alt={s.name} fill sizes="320px" className="object-cover object-top" priority />}</div>
           {s.description && <p className="text-[13.5px] leading-relaxed text-ink-2">{s.description}</p>}
           <ol className="space-y-1.5 text-[12.5px]">{STAGES.map((st, i) => { const cur = STAGES.indexOf(s.designStage); return <li key={st} className={i < cur ? "text-mute" : i === cur ? "font-semibold text-ink" : "text-faint"}>{i < cur ? "✓" : i === cur ? "●" : "○"} {humanize(st)}</li>; })}</ol>
         </div>

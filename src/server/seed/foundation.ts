@@ -3,7 +3,7 @@ import type { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { ACTIONS, RESOURCES, ROLE_MATRIX } from "../rbac";
 
-export const DEMO_PASSWORD = "demia-demo-2026";
+export const DEMO_PASSWORD = process.env.DEMO_PASSWORD || "demia-demo-2026";
 export const DEMO_USERS = [
   { email: "ceo@demia.demo", name: "Anahit Petrosyan", role: "ceo", dept: "EXEC", title: "Chief executive" },
   { email: "creative@demia.demo", name: "Lilit Sargsyan", role: "creative_director", dept: "CREATIVE", title: "Creative director" },

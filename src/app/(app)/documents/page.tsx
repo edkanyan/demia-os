@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base";
 import { requireActor } from "@/server/session";
 import { prisma } from "@/server/db";
 import { readableLevels } from "@/server/services/records";
@@ -34,7 +35,7 @@ export default async function Documents() {
                   <td className="font-medium">{d.name} {d.isDemo && <DemoBadge />}</td><td>{humanize(d.type)}</td><td className="text-[12.5px]">{d.counterparty ?? "—"}</td>
                   <td><Badge tone={d.confidentiality === "internal" ? "neutral" : "warn"} dot={false}>{humanize(d.confidentiality)}</Badge></td>
                   <td>{status(d) ?? <span className="text-faint">—</span>}</td>
-                  <td className="text-[12.5px]">{d.versions.length === 0 ? <span className="text-faint">No file yet</span> : d.versions.slice(0, 2).map((v) => <div key={v.id}><a className="underline" href={`/api/documents/${v.id}`}>v{v.version} {v.fileName}</a> <span className="text-mute">{kb(v.sizeBytes)}</span></div>)}</td>
+                  <td className="text-[12.5px]">{d.versions.length === 0 ? <span className="text-faint">No file yet</span> : d.versions.slice(0, 2).map((v) => <div key={v.id}><a className="underline" href={withBase(`/api/documents/${v.id}`)}>v{v.version} {v.fileName}</a> <span className="text-mute">{kb(v.sizeBytes)}</span></div>)}</td>
                 </tr>
               ))}
             </Table>

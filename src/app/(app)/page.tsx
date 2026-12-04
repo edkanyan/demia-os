@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base";
 import Link from "next/link";
 import Image from "next/image";
 import { requireActor } from "@/server/session";
@@ -66,7 +67,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
             {d.readiness.map((r) => (
               <Link key={r.collection.id} href={`/collections/${r.collection.id}`} className="group overflow-hidden rounded-2xl bg-stone transition hover:shadow-[var(--shadow-pop)]">
                 <div className="relative aspect-[4/3] overflow-hidden bg-[#e8e8e8]">
-                  {r.styles[0]?.imageUrl && <Image src={r.styles[0].imageUrl} alt="" fill sizes="300px" className="object-cover object-top transition duration-700 group-hover:scale-[1.03]" />}
+                  {r.styles[0]?.imageUrl && <Image src={withBase(r.styles[0].imageUrl)} alt="" fill sizes="300px" className="object-cover object-top transition duration-700 group-hover:scale-[1.03]" />}
                   <div className="absolute top-3 left-3"><Badge tone={r.scheduleRisk === "at_risk" ? "bad" : r.scheduleRisk === "watch" ? "warn" : "ok"}>{r.scheduleRisk === "at_risk" ? "Launch at risk" : r.scheduleRisk === "watch" ? "Watch" : "On track"}</Badge></div>
                 </div>
                 <div className="p-4">

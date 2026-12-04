@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base";
 import type { Prisma } from "@prisma/client";
 import { requireActor } from "@/server/session";
 import { prisma } from "@/server/db";
@@ -34,7 +35,7 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
               <td>{(e.before || e.after) ? <details><summary className="cursor-pointer text-[12px] text-mute">View</summary><pre className="mt-1 max-h-48 max-w-md overflow-auto rounded-lg bg-stone p-2 text-[11px]">{JSON.stringify({ before: e.before, after: e.after }, null, 1)}</pre></details> : "—"}</td></tr>
           ))}
         </Table>
-        <div className="mt-4 flex items-center justify-between text-[13px] text-mute"><span>{total.toLocaleString()} events</span><span className="space-x-3">{page > 1 && <a href={q(page - 1)} className="underline">Newer</a>}{page * 50 < total && <a href={q(page + 1)} className="underline">Older</a>}</span></div>
+        <div className="mt-4 flex items-center justify-between text-[13px] text-mute"><span>{total.toLocaleString()} events</span><span className="space-x-3">{page > 1 && <a href={withBase(q(page - 1))} className="underline">Newer</a>}{page * 50 < total && <a href={withBase(q(page + 1))} className="underline">Older</a>}</span></div>
       </Card>
     </>
   );

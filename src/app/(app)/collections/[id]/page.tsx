@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -55,7 +56,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ id:
             const rr = r.styles.find((x) => x.styleId === style.id)!;
             return (
               <tr key={style.id}>
-                <td><Link href={`/products/${style.id}`} className="flex items-center gap-3 hover:underline"><span className="relative h-11 w-9 shrink-0 overflow-hidden rounded-md bg-stone">{style.imageUrl && <Image src={style.imageUrl} alt="" fill sizes="40px" className="object-cover object-top" />}</span><span><span className="block font-medium">{style.name}</span><span className="text-[12px] text-mute">{style.code}</span></span></Link></td>
+                <td><Link href={`/products/${style.id}`} className="flex items-center gap-3 hover:underline"><span className="relative h-11 w-9 shrink-0 overflow-hidden rounded-md bg-stone">{style.imageUrl && <Image src={withBase(style.imageUrl)} alt="" fill sizes="40px" className="object-cover object-top" />}</span><span><span className="block font-medium">{style.name}</span><span className="text-[12px] text-mute">{style.code}</span></span></Link></td>
                 <td className="w-40"><Progress value={rr.score} /></td>
                 <td className="space-x-1 tracking-widest"><Check ok={rr.checks.techPack} label="Tech pack" /><Check ok={rr.checks.sample} label="Sample" /><Check ok={rr.checks.costing} label="Costing" /><Check ok={rr.checks.skus} label="SKUs" /><Check ok={rr.checks.price} label="Price" /></td>
                 <td>{num(plannedUnits)}</td>

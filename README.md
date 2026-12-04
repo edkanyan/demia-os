@@ -63,6 +63,16 @@ Change or remove these accounts before any real data is loaded.
 3. Do **not** run `db:seed` against a production database.
 4. Rollback: redeploy the previous build. Migrations are additive; if one must be reverted, restore the pre-deploy backup — the ledger and audit tables are append-only by design and are never edited in place.
 
+## Deploying on Vercel under braind.am/demia-os
+
+1. Vercel › Add New › Project › import `edkanyan/demia-os` (framework Next.js; `vercel.json` sets the build command).
+2. Project › Storage › create a Neon Postgres database and connect it (adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED`).
+3. Project › Settings › Environment Variables: `NEXT_PUBLIC_BASE_PATH=/demia-os`, `ALLOWED_ORIGINS=braind.am,www.braind.am`, `DEMO_PASSWORD=<shared password>`.
+4. Deploy. The build migrates the database, seeds the demo organisation once, then builds. Check `https://<project>.vercel.app/demia-os`.
+5. In the braind-website Vercel project set `DEMIA_OS_ORIGIN=https://<project>.vercel.app` and redeploy; braind.am then forwards `/demia-os/*` to this app.
+
+Document uploads are switched off on Vercel until object storage is connected (serverless disks are not persistent).
+
 ## Documentation
 
 - [Architecture, data model and conventions](docs/ARCHITECTURE.md)

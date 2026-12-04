@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base";
 import { redirect } from "next/navigation";
 import { getActor } from "@/server/session";
 import { DemiaLogo } from "@/components/logo";
@@ -11,7 +12,7 @@ export default async function LoginPage() {
     <div className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
       <div className="relative hidden overflow-hidden bg-ink lg:block">
         <div className="absolute inset-0 grid grid-cols-3 gap-[2px] opacity-90">
-          {["ani", "gohar", "gayane"].map((p) => <div key={p} className="bg-cover bg-top" style={{ backgroundImage: `url(/brand/products/${p}.jpg)` }} />)}
+          {["ani", "gohar", "gayane"].map((p) => <div key={p} className="bg-cover bg-top" style={{ backgroundImage: `url(${withBase(`/brand/products/${p}.jpg`)})` }} />)}
         </div>
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/30" />
         <div className="absolute inset-x-0 bottom-0 p-12 text-paper">
@@ -29,7 +30,7 @@ export default async function LoginPage() {
           {demo && (
             <div className="mt-10 rounded-2xl bg-stone p-4 text-[12.5px] text-mute">
               <div className="mb-1 font-semibold text-ink">Demo workspace</div>
-              Password <code className="rounded bg-paper px-1">demia-demo-2026</code> for any role: ceo@, creative@, designer@, production@, merch@, finance@, store@, admin@ <span className="whitespace-nowrap">…demia.demo</span>. All records are synthetic and labelled DEMO.
+              {process.env.DEMO_PASSWORD ? "Use the shared password you were given, with any role:" : <>Password <code className="rounded bg-paper px-1">demia-demo-2026</code> for any role:</>} ceo@, creative@, designer@, production@, merch@, finance@, store@, admin@ <span className="whitespace-nowrap">…demia.demo</span>. All records are synthetic and labelled DEMO.
             </div>
           )}
         </div>

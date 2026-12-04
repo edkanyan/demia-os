@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base";
 import Link from "next/link";
 import Image from "next/image";
 import { requireActor } from "@/server/session";
@@ -26,7 +27,7 @@ export default async function Collections() {
               return (
                 <Link key={c.id} href={`/collections/${c.id}`} className="group overflow-hidden rounded-[var(--radius-card)] bg-paper shadow-[var(--shadow-card)] ring-1 ring-black/[0.04] transition hover:shadow-[var(--shadow-pop)]">
                   <div className="relative aspect-[16/10] bg-stone">
-                    {(c.coverImage || r.styles[0]?.imageUrl) && <Image src={(c.coverImage || r.styles[0]?.imageUrl)!} alt="" fill sizes="420px" className="object-cover object-top transition duration-700 group-hover:scale-[1.03]" />}
+                    {(c.coverImage || r.styles[0]?.imageUrl) && <Image src={withBase((c.coverImage || r.styles[0]?.imageUrl)!)} alt="" fill sizes="420px" className="object-cover object-top transition duration-700 group-hover:scale-[1.03]" />}
                     <div className="absolute top-3 left-3 flex gap-2"><Badge tone="ink" dot={false}>{humanize(c.status)}</Badge><Badge tone={r.scheduleRisk === "at_risk" ? "bad" : r.scheduleRisk === "watch" ? "warn" : "ok"}>{r.scheduleRisk === "at_risk" ? "Launch at risk" : r.scheduleRisk === "watch" ? "Watch" : "On track"}</Badge></div>
                   </div>
                   <div className="p-5">

@@ -48,6 +48,7 @@ export function readableLevels(actor: Actor) {
 
 export async function uploadDocument(actor: Actor, i: { documentId?: string | null; name?: string; type?: string; counterparty?: string | null; confidentiality?: string; expiryDate?: string | null; effectiveDate?: string | null; renewalNoticeDays?: number | null; file: File }) {
   requirePermission(actor, "document:create");
+  if (process.env.VERCEL && !process.env.STORAGE_DIR) throw new DomainError("PRECONDITION", "File storage is not connected on this deployment yet, so uploads are switched off.");
   if (!i.file || !i.file.size) throw new DomainError("VALIDATION", "Choose a file");
   if (i.file.size > MAX_BYTES) throw new DomainError("VALIDATION", "File is larger than 20 MB");
   if (!ALLOWED.includes(i.file.type)) throw new DomainError("VALIDATION", `File type ${i.file.type || "unknown"} is not allowed`);

@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base";
 import Image from "next/image";
 import { requireActor } from "@/server/session";
 import { prisma } from "@/server/db";
@@ -18,7 +19,7 @@ export default async function Brand() {
             <div className="flex aspect-[2/1] items-center justify-center rounded-2xl bg-paper ring-1 ring-line"><DemiaLogo className="h-12 w-auto text-ink" /></div>
             <div className="flex aspect-[2/1] items-center justify-center rounded-2xl bg-ink"><DemiaLogo className="h-12 w-auto text-paper" /></div>
           </div>
-          <p className="mt-3 text-[12.5px] text-mute">Lower-case wordmark. Use black on white or white on black only; keep clear space equal to the height of the “d”. <a className="underline" href="/brand/demia-logo.svg" download>Download SVG</a></p>
+          <p className="mt-3 text-[12.5px] text-mute">Lower-case wordmark. Use black on white or white on black only; keep clear space equal to the height of the “d”. <a className="underline" href={withBase("/brand/demia-logo.svg")} download>Download SVG</a></p>
         </Card>
         <Card title="Typography">
           <div className="text-[34px] font-semibold tracking-[-0.03em]">Inter Tight</div>
@@ -36,7 +37,7 @@ export default async function Brand() {
       </Card>
       <Card title="Product imagery" className="mt-6" action={<span className="text-[12px] text-mute">{styles.length} images · from storefront</span>}>
         <div className="grid grid-cols-3 gap-3 md:grid-cols-6">
-          {styles.map((s) => <figure key={s.id}><div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-stone"><Image src={s.imageUrl!} alt={s.name} fill sizes="200px" className="object-cover object-top" /></div><figcaption className="mt-1 truncate text-[11.5px] text-mute">{s.name}</figcaption></figure>)}
+          {styles.map((s) => <figure key={s.id}><div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-stone"><Image src={withBase(s.imageUrl!)} alt={s.name} fill sizes="200px" className="object-cover object-top" /></div><figcaption className="mt-1 truncate text-[11.5px] text-mute">{s.name}</figcaption></figure>)}
         </div>
       </Card>
     </>

@@ -1,7 +1,8 @@
+import { withBase } from "@/lib/base";
 import type { Metadata } from "next";
 import "./globals.css";
 
-export const metadata: Metadata = { title: { default: "DEMIA OS", template: "%s · DEMIA OS" }, description: "DEMIA company operating system", icons: { icon: "/brand/favicon.svg" } };
+export const metadata: Metadata = { title: { default: "DEMIA OS", template: "%s · DEMIA OS" }, description: "DEMIA company operating system", icons: { icon: withBase("/brand/favicon.svg") }, robots: { index: false, follow: false } };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

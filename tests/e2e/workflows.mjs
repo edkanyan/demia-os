@@ -15,7 +15,7 @@ async function session(role) {
   await page.fill("input[name=email]", `${role}@demia.demo`);
   await page.fill("input[name=password]", PASSWORD);
   await page.click("button[type=submit]");
-  await page.waitForURL(`${BASE}/`, { timeout: 60000 });
+  await page.waitForURL((u) => !u.pathname.endsWith("/login"), { timeout: 60000 });
   return page;
 }
 // 1. Unauthenticated access redirects to login
