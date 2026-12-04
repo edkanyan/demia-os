@@ -66,7 +66,7 @@ Change or remove these accounts before any real data is loaded.
 ## Deploying on Vercel under braind.am/demia-os
 
 1. Vercel › Add New › Project › import `edkanyan/demia-os` (framework Next.js; `vercel.json` sets the build command).
-2. Project › Storage › create a Neon Postgres database and connect it (adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED`).
+2. Project › Storage › create a Postgres database (Neon or Prisma Postgres) and connect it; it adds `DATABASE_URL` (direct connection, used for migrations and the app).
 3. Project › Settings › Environment Variables: `NEXT_PUBLIC_BASE_PATH=/demia-os`, `ALLOWED_ORIGINS=braind.am,www.braind.am`, `DEMO_PASSWORD=<shared password>`.
 4. Deploy. The build migrates the database, seeds the demo organisation once, then builds. Check `https://<project>.vercel.app/demia-os`.
 5. In the braind-website Vercel project set `DEMIA_OS_ORIGIN=https://<project>.vercel.app` and redeploy; braind.am then forwards `/demia-os/*` to this app.

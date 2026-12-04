@@ -2,7 +2,7 @@
   "name": "demia-os",
   "version": "0.1.0",
   "private": true,
-  "description": "DEMIA OS \u2014 company operating system for the DEMIA fashion brand",
+  "description": "DEMIA OS — company operating system for the DEMIA fashion brand",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
@@ -49,5 +49,8 @@
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }
