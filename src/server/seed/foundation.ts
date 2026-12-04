@@ -5,7 +5,7 @@ import { ACTIONS, RESOURCES, ROLE_MATRIX } from "../rbac";
 
 export const DEMO_PASSWORD = process.env.DEMO_PASSWORD || "demia-demo-2026";
 export const DEMO_USERS = [
-  { email: "ceo@demia.demo", name: "Anahit Petrosyan", role: "ceo", dept: "EXEC", title: "Chief executive" },
+  { email: "ceo@demia.demo", name: "Astghik", role: "ceo", dept: "EXEC", title: "Chief executive" },
   { email: "creative@demia.demo", name: "Lilit Sargsyan", role: "creative_director", dept: "CREATIVE", title: "Creative director" },
   { email: "designer@demia.demo", name: "Narek Hakobyan", role: "designer", dept: "CREATIVE", title: "Designer" },
   { email: "production@demia.demo", name: "Gor Avetisyan", role: "production", dept: "OPS", title: "Production & sourcing lead" },
@@ -73,5 +73,7 @@ export async function syncRolePermissions(db: PrismaClient) {
     if (add.length || del.length) await db.auditEvent.create({ data: { organizationId: r.organizationId, action: "role.permissions_synced", resourceType: "role", resourceId: r.id, after: { added: add.length, removed: del.length } } });
     added += add.length; removed += del.length;
   }
+  // One-off rename requested by the owner: the CEO demo account is Astghik.
+  await db.user.updateMany({ where: { email: "ceo@demia.demo", name: "Anahit Petrosyan" }, data: { name: "Astghik" } });
   return { roles: roles.length, added, removed };
 }

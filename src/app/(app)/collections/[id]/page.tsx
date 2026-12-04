@@ -7,7 +7,7 @@ import { prisma } from "@/server/db";
 import { collectionReadiness } from "@/server/services/collections";
 import { Badge, Card, DemoBadge, Field, Kpi, PageHeader, Progress, Table, inputCls, Restricted } from "@/components/ui";
 import { ActionForm, Submit } from "@/components/action-form";
-import { addStyleToCollectionAction, launchDateAction, submitPlanAction } from "@/app/actions";
+import { addStyleToCollectionAction, launchDateAction, submitPlanAction, updateCollectionAction } from "@/app/actions";
 import { TaskRow } from "@/components/task-row";
 import { D, sum } from "@/lib/money";
 import { money, date, humanize, num, pct } from "@/lib/format";
@@ -83,6 +83,20 @@ export default async function CollectionPage({ params }: { params: Promise<{ id:
           <ul className="divide-y divide-line">{tasks.map((t) => <TaskRow key={t.id} t={t} canEdit={actor.permissions.has("project:edit")} />)}</ul>
         </Card>
         <div className="space-y-6">
+          {canEdit && !["CLOSED", "ARCHIVED"].includes(c.status) && (
+            <Card title="Edit collection">
+              <ActionForm action={updateCollectionAction} className="space-y-3">
+                <input type="hidden" name="id" value={c.id} />
+                <Field label="Name"><input name="name" required defaultValue={c.name} className={inputCls} /></Field>
+                <Field label="Story"><textarea name="narrative" rows={3} defaultValue={c.narrative ?? ""} className={inputCls + " h-auto py-2"} /></Field>
+                <Field label={`Budget (${c.currency})`}><input name="budget" inputMode="decimal" defaultValue={c.budget?.toString() ?? ""} className={inputCls} /></Field>
+                <Field label={`Target revenue (${c.currency})`}><input name="targetRevenue" inputMode="decimal" defaultValue={c.targetRevenue?.toString() ?? ""} className={inputCls} /></Field>
+                <Field label="Target margin (%)"><input name="targetMarginPct" inputMode="decimal" defaultValue={c.targetMarginPct ? D(c.targetMarginPct).times(100).toString() : ""} className={inputCls} /></Field>
+                <p className="text-[11.5px] text-mute">Changing budget, revenue or margin creates a new plan version and withdraws pending plan approvals.</p>
+                <Submit>Save changes</Submit>
+              </ActionForm>
+            </Card>
+          )}
           {canEdit && (
             <Card title="Change launch date">
               <ActionForm action={launchDateAction} className="space-y-3">

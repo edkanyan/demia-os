@@ -49,6 +49,7 @@ export default async function StylePage({ params, searchParams }: { params: Prom
   const received = await prisma.receiptLine.aggregate({ where: { poLine: { skuId: { in: skuIds } } }, _sum: { acceptedQty: true } });
   const st = K.sellThrough(unitsSold, 0, received._sum.acceptedQty ?? 0);
   const materials = await prisma.material.findMany({ where: { organizationId: actor.organizationId, isArchived: false }, orderBy: { code: "asc" } });
+  const cats = await prisma.category.findMany({ where: { organizationId: actor.organizationId }, orderBy: { name: "asc" } });
   const draftTp = s.techPacks.find((t) => t.status === "DRAFT");
   const can = (k: string) => actor.permissions.has(k as never);
   const base = `/products/${s.id}`;
@@ -59,9 +60,28 @@ export default async function StylePage({ params, searchParams }: { params: Prom
         actions={<><Badge tone="ink" dot={false}>{humanize(s.designStage)}</Badge><Badge>{humanize(s.status)}</Badge></>} />
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <div className="space-y-4">
-          <div className="relative aspect-[3/4] overflow-hidden rounded-[var(--radius-card)] bg-stone">{s.imageUrl && <Image src={withBase(s.imageUrl)} alt={s.name} fill sizes="320px" className="object-cover object-top" priority />}</div>
+          <div className="relative aspect-[3/4] overflow-hidden rounded-[var(--radius-card)] bg-stone">{s.imageUrl && (s.imageUrl.startsWith("/") ? <Image src={withBase(s.imageUrl)} alt={s.name} fill sizes="320px" className="object-cover object-top" priority /> : /* eslint-disable-next-line @next/next/no-img-element */ <img src={s.imageUrl} alt={s.name} className="absolute inset-0 h-full w-full object-cover object-top" />)}</div>
           {s.description && <p className="text-[13.5px] leading-relaxed text-ink-2">{s.description}</p>}
           <ol className="space-y-1.5 text-[12.5px]">{STAGES.map((st, i) => { const cur = STAGES.indexOf(s.designStage); return <li key={st} className={i < cur ? "text-mute" : i === cur ? "font-semibold text-ink" : "text-faint"}>{i < cur ? "✓" : i === cur ? "●" : "○"} {humanize(st)}</li>; })}</ol>
+          {can("style:edit") && (
+            <details className="rounded-[var(--radius-card)] bg-white p-4 ring-1 ring-line" open={tabParam === "edit"}>
+              <summary className="cursor-pointer text-[13.5px] font-medium">Edit details</summary>
+              <ActionForm action={A.updateStyleAction} className="mt-4 space-y-3">
+                <input type="hidden" name="id" value={s.id} />
+                <Field label="Name"><input name="name" required defaultValue={s.name} className={inputCls} /></Field>
+                <Field label="Style code" hint="Old code is kept as an alias; SKU codes don't change"><input name="code" required defaultValue={s.code} className={inputCls} /></Field>
+                <Field label="Category"><select name="categoryId" defaultValue={s.categoryId ?? ""} className={inputCls}><option value="">—</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
+                <Field label="Status"><select name="status" defaultValue={s.status} className={inputCls}>{["DRAFT", "APPROVED", "ACTIVE", "DISCONTINUED", "ARCHIVED"].map((x) => <option key={x} value={x}>{humanize(x)}</option>)}</select></Field>
+                <Field label="Silhouette"><input name="silhouette" defaultValue={s.silhouette ?? ""} className={inputCls} /></Field>
+                <Field label="Fit"><input name="fit" defaultValue={s.fit ?? ""} className={inputCls} /></Field>
+                <Field label="Image" hint="https:// link to a product photo"><input name="imageUrl" defaultValue={s.imageUrl ?? ""} className={inputCls} /></Field>
+                <Field label="Description"><textarea name="description" rows={3} defaultValue={s.description ?? ""} className={inputCls + " h-auto py-2"} /></Field>
+                <Field label="Care instructions"><textarea name="careInstructions" rows={2} defaultValue={s.careInstructions ?? ""} className={inputCls + " h-auto py-2"} /></Field>
+                <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" name="isCore" defaultChecked={s.isCore} /> Core (carry-over) style</label>
+                <Submit>Save changes</Submit>
+              </ActionForm>
+            </details>
+          )}
         </div>
         <div className="min-w-0 space-y-6">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">

@@ -57,6 +57,42 @@ for (const role of ROLES) {
   check((await status.innerText()).includes("recorded"), `decision: ${await status.innerText()}`);
   await p.context().close();
 }
+// 6. CEO creates a style, edits it, and adds a material and a supplier
+{
+  const p = await session("ceo");
+  check(await p.getByText("Astghik").count() > 0, "CEO account is shown as Astghik");
+  const code = `E2E-${Date.now().toString(36).toUpperCase()}`;
+  await p.goto(`${BASE}/products/new`);
+  await p.fill("input[name=code]", code);
+  await p.fill("input[name=name]", "E2E test dress");
+  await p.fill("input[name=colorways]", "BLK:Black");
+  await p.fill("input[name=price]", "250");
+  await p.getByRole("button", { name: "Create style & SKUs" }).click();
+  await p.waitForURL(/\/products\/[0-9a-f-]{36}/, { timeout: 60000 });
+  check(true, `style ${code} created`);
+  await p.locator("summary", { hasText: "Edit details" }).click();
+  await p.locator("form:has(button:has-text('Save changes')) input[name=name]").fill("E2E test dress, edited");
+  await p.locator("form:has(button:has-text('Save changes')) textarea[name=description]").fill("Edited through the UI");
+  await p.getByRole("button", { name: "Save changes" }).click();
+  let status = p.locator("[role=status]").first(); await status.waitFor({ timeout: 60000 });
+  check((await status.innerText()).includes("Style updated"), `style edit: ${await status.innerText()}`);
+  await p.reload(); check(await p.getByRole("heading", { name: "E2E test dress, edited" }).count() > 0, "edited name persists");
+  await p.goto(`${BASE}/materials`);
+  const form = p.locator("form:has(button:has-text('Add material'))");
+  await form.locator("input[name=code]").fill(`M-${code}`);
+  await form.locator("input[name=name]").fill("E2E linen");
+  await form.getByRole("button", { name: "Add material" }).click();
+  status = form.locator("[role=status]"); await status.waitFor({ timeout: 60000 });
+  check((await status.innerText()).includes("added"), `material: ${await status.innerText()}`);
+  await p.goto(`${BASE}/purchasing?view=suppliers`);
+  const sf = p.locator("form:has(button:has-text('Add supplier'))");
+  await sf.locator("input[name=code]").fill(`S-${code}`.slice(0, 20));
+  await sf.locator("input[name=legalName]").fill("E2E Atelier LLC");
+  await sf.getByRole("button", { name: "Add supplier" }).click();
+  status = sf.locator("[role=status]"); await status.waitFor({ timeout: 60000 });
+  check((await status.innerText()).includes("added"), `supplier: ${await status.innerText()}`);
+  await p.context().close();
+}
 await browser.close();
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll E2E checks passed");
 process.exit(failures ? 1 : 0);

@@ -5,6 +5,7 @@ import { poScope } from "@/server/services/procurement";
 import { Badge, ButtonLink, Card, DemoBadge, Empty, Kpi, PageHeader, Segmented, Table, Restricted } from "@/components/ui";
 import { D, sum } from "@/lib/money";
 import { money, date, humanize, num } from "@/lib/format";
+import { SupplierForm } from "@/components/master-forms";
 
 export const metadata = { title: "Purchasing & production" };
 const poTone = (s: string) => (["RECEIVED", "CLOSED"].includes(s) ? "ok" : s === "CANCELLED" ? "bad" : ["SUBMITTED", "DRAFT"].includes(s) ? "warn" : "info") as "ok";
@@ -60,13 +61,14 @@ export default async function Purchasing({ searchParams }: { searchParams: Promi
           </Table>
         </Card>
       ))}
+      {view === "Suppliers" && actor.permissions.has("supplier:create") && <Card title="New supplier" className="mb-6"><SupplierForm currency={actor.baseCurrency} /></Card>}
       {view === "Suppliers" && (
         <Card>
           <Table head={["Supplier", "Country", "Capabilities", "MOQ", "Lead time", "Terms", "On-time lines"]}>
             {suppliers.map((s) => {
               const due = s.purchaseOrders.filter((p) => p.dueDate < new Date()).flatMap((p) => p.lines);
               const onTime = due.filter((l) => open(l) === 0).length;
-              return <tr key={s.id}><td className="font-medium">{s.legalName} {s.isDemo && <DemoBadge />}<div className="text-[12px] font-normal text-mute">{s.code}</div></td><td>{s.country ?? "—"}</td><td className="text-[12.5px]">{s.capabilities.join(", ")}</td><td>{s.moqUnits ?? "—"}</td><td>{s.leadTimeDays ? `${s.leadTimeDays}d` : "—"}</td><td className="text-[12.5px]">{s.paymentTerms ?? "—"}</td><td>{due.length ? `${onTime}/${due.length}` : "N/A"}</td></tr>;
+              return <tr key={s.id}><td className="font-medium">{s.legalName} {s.isDemo && <DemoBadge />}<div className="text-[12px] font-normal text-mute">{s.code}{!s.isActive && " · inactive"}</div>{actor.permissions.has("supplier:edit") && <details className="mt-2 text-[12.5px] font-normal"><summary className="cursor-pointer text-mute underline">Edit</summary><div className="mt-3 w-[min(80vw,900px)]"><SupplierForm s={s} currency={actor.baseCurrency} /></div></details>}</td><td>{s.country ?? "—"}</td><td className="text-[12.5px]">{s.capabilities.join(", ")}</td><td>{s.moqUnits ?? "—"}</td><td>{s.leadTimeDays ? `${s.leadTimeDays}d` : "—"}</td><td className="text-[12.5px]">{s.paymentTerms ?? "—"}</td><td>{due.length ? `${onTime}/${due.length}` : "N/A"}</td></tr>;
             })}
           </Table>
         </Card>

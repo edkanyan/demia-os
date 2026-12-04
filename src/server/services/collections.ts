@@ -85,12 +85,14 @@ export async function updateCollection(actor: Actor, id: string, patch: Partial<
     const c = await tx.collection.findFirst({ where: { id, organizationId: actor.organizationId } });
     if (!c) throw notFound("Collection");
     if (["CLOSED", "ARCHIVED"].includes(c.status)) throw precondition("Collection is closed");
+    patch = collectionSchema.partial().parse(patch);
     const data: Record<string, unknown> = {};
+    const differs = (a: unknown, b: unknown) => (a == null || b == null ? a != b : !D(String(a)).eq(D(String(b))));
     if (patch.name) data.name = patch.name;
     if (patch.narrative !== undefined) data.narrative = patch.narrative;
-    if (patch.budget !== undefined) data.budget = patch.budget;
-    if (patch.targetRevenue !== undefined) data.targetRevenue = patch.targetRevenue;
-    if (patch.targetMarginPct !== undefined) data.targetMarginPct = patch.targetMarginPct ? D(patch.targetMarginPct).div(100).toString() : null;
+    if (patch.budget !== undefined && differs(patch.budget, c.budget)) data.budget = patch.budget;
+    if (patch.targetRevenue !== undefined && differs(patch.targetRevenue, c.targetRevenue)) data.targetRevenue = patch.targetRevenue;
+    if (patch.targetMarginPct !== undefined) { const m = patch.targetMarginPct ? D(patch.targetMarginPct).div(100).toString() : null; if (differs(m, c.targetMarginPct)) data.targetMarginPct = m; }
     const material = ["budget", "targetRevenue", "targetMarginPct"].some((k) => k in data);
     const updated = await tx.collection.update({ where: { id }, data: { ...data, version: material ? { increment: 1 } : undefined } });
     if (material) await invalidateApprovals(tx, actor, "collection", id, "Plan figures changed");

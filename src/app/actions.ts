@@ -18,6 +18,7 @@ import * as sales from "@/server/services/sales";
 import { prisma } from "@/server/db";
 import { BASE_PATH } from "@/lib/base";
 import * as rec from "@/server/services/records";
+import * as cat from "@/server/services/catalog";
 
 export type ActionState = { ok: boolean; message: string; at?: number } | null;
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -183,3 +184,29 @@ export async function uploadDocumentAction(_: ActionState, fd: FormData) {
     return `Uploaded version ${r.version.version} · sha256 ${r.version.sha256.slice(0, 10)}…`;
   });
 }
+
+// ── master data edits ──
+const optInt = (fd: FormData, k: string) => { const v = s(fd, k); return v === "" ? null : Number(v); };
+const list = (fd: FormData, k: string) => s(fd, k).split(",").map((x) => x.trim()).filter(Boolean);
+export async function updateStyleAction(_: ActionState, fd: FormData) {
+  return run(async () => {
+    await cat.updateStyle(await me(), s(fd, "id"), { code: s(fd, "code"), name: s(fd, "name"), categoryId: s(fd, "categoryId") || null, description: s(fd, "description"), silhouette: s(fd, "silhouette"), fit: s(fd, "fit"), careInstructions: s(fd, "careInstructions"), imageUrl: s(fd, "imageUrl"), isCore: fd.get("isCore") === "on", status: s(fd, "status") as never });
+    return "Style updated";
+  });
+}
+export async function updateCollectionAction(_: ActionState, fd: FormData) {
+  return run(async () => {
+    await col.updateCollection(await me(), s(fd, "id"), { name: s(fd, "name"), narrative: s(fd, "narrative") || null, budget: s(fd, "budget") || undefined, targetRevenue: s(fd, "targetRevenue") || undefined, targetMarginPct: s(fd, "targetMarginPct") || undefined } as never);
+    return "Collection updated";
+  });
+}
+function materialInput(fd: FormData) {
+  return { code: s(fd, "code"), name: s(fd, "name"), type: s(fd, "type") as never, composition: s(fd, "composition"), uom: s(fd, "uom") as never, gsm: optInt(fd, "gsm"), widthCm: optInt(fd, "widthCm"), colorRef: s(fd, "colorRef"), swatchHex: s(fd, "swatchHex") || null, certifications: list(fd, "certifications") };
+}
+export async function createMaterialAction(_: ActionState, fd: FormData) { return run(async () => { const m = await cat.createMaterial(await me(), materialInput(fd)); return `Material ${m.code} added`; }); }
+export async function updateMaterialAction(_: ActionState, fd: FormData) { return run(async () => { const archive = fd.get("archive") === "on"; await cat.updateMaterial(await me(), s(fd, "id"), { ...materialInput(fd), archive }); return archive ? "Material archived" : "Material updated"; }); }
+function supplierInput(fd: FormData) {
+  return { code: s(fd, "code"), legalName: s(fd, "legalName"), country: s(fd, "country") || null, currency: s(fd, "currency") || "USD", moqUnits: optInt(fd, "moqUnits"), leadTimeDays: optInt(fd, "leadTimeDays"), paymentTerms: s(fd, "paymentTerms") || null, incoterm: s(fd, "incoterm") || null, contactEmail: s(fd, "contactEmail") || null, capabilities: list(fd, "capabilities") };
+}
+export async function createSupplierAction(_: ActionState, fd: FormData) { return run(async () => { const x = await proc.createSupplier(await me(), supplierInput(fd)); return `Supplier ${x.code} added`; }); }
+export async function updateSupplierAction(_: ActionState, fd: FormData) { return run(async () => { await cat.updateSupplier(await me(), s(fd, "id"), { ...supplierInput(fd), isActive: fd.get("isActive") === "on" }); return "Supplier updated"; }); }

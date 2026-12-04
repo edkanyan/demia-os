@@ -19,10 +19,10 @@ export const ROLE_MATRIX: Record<string, { name: string; description: string; pe
   admin: { name: "Administrator", description: "System administration and security", permissions: RESOURCES.flatMap(all) },
   ceo: {
     name: "CEO",
-    description: "Company overview, executive decisions and delegated approvals",
+    description: "Founder-CEO: runs every business module (create, edit, approve, archive); system administration stays with Admin",
     permissions: [
-      ...RESOURCES.filter((r) => r !== "settings" && r !== "user").flatMap((r) => ["read", "approve", "export"].map((a) => `${r}:${a}` as PermissionKey)),
-      ...rw("decision"), "approval:read", "alert:edit", "audit:read", "user:read",
+      ...RESOURCES.filter((r) => r !== "settings" && r !== "user").flatMap((r) => (["read", "create", "edit", "submit", "approve", "export", "archive"] as Action[]).map((a) => `${r}:${a}` as PermissionKey)),
+      "user:read", "settings:read",
     ],
   },
   creative_director: {
@@ -30,7 +30,7 @@ export const ROLE_MATRIX: Record<string, { name: string; description: string; pe
     description: "Product, design and brand approval",
     permissions: [
       ...rw("collection"), ...rw("style"), ...rw("design"), ...rw("sample"), ...rw("tech_pack"), ...rw("material"), ...rw("project"), ...rw("brand"),
-      "collection:approve", "style:approve", "design:approve", "sample:approve", "tech_pack:approve", "brand:approve",
+      "collection:approve", "style:approve", "style:archive", "design:approve", "sample:approve", "tech_pack:approve", "brand:approve",
       ...ro("dashboard", "approval", "inventory", "document", "alert", "decision"),
     ],
   },
