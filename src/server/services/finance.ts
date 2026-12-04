@@ -69,7 +69,7 @@ export async function cashForecast(actor: Actor, start = new Date()) {
   const weekly = K.netSales(sl).div(8).toDecimalPlaces(2);
   if (weekly.gt(0)) for (let w = 0; w < 13; w++) flows.push({ week: w, amount: weekly.toString(), kind: "estimated", label: "Sales receipts (8-week run-rate)", source: "assumption:sales_run_rate" });
   const proj = K.cashProjection(opening, flows);
-  return { opening, ...proj, flows, assumptions: ["Sales receipts estimated at trailing 8-week average net sales; no seasonality applied.", "PO payments follow the 30% deposit / 70% balance default terms unless changed."], currency: actor.baseCurrency, asOf: start };
+  return { opening, ...proj, flows, assumptions: ["Sales receipts estimated at trailing 8-week average net sales; no seasonality applied.", "PO payments follow the 30% deposit / 70% balance default terms unless changed.", "Overdue unpaid commitments are placed in week 1."], currency: actor.baseCurrency, asOf: start };
 }
 
 export async function openCommitments(organizationId: string) {

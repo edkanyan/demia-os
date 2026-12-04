@@ -199,6 +199,7 @@ export const receiptSchema = z.object({
   freightCost: z.string().regex(/^\d+(\.\d{1,2})?$/).default("0"),
   dutyCost: z.string().regex(/^\d+(\.\d{1,2})?$/).default("0"),
   allocationBasis: z.enum(["units", "value"]).default("units"),
+  receivedAt: z.coerce.date().optional(),
   lines: z.array(z.object({ poLineId: z.string().uuid(), acceptedQty: z.number().int().min(0), rejectedQty: z.number().int().min(0) })).min(1),
 });
 
@@ -235,7 +236,7 @@ export async function receivePurchaseOrder(actor: Actor, input: z.input<typeof r
       if (l.acceptedQty + l.rejectedQty > open) throw precondition(`Line ${pl.skuId.slice(0, 8)}: receiving ${l.acceptedQty + l.rejectedQty} exceeds open quantity ${open}`);
     }
     const count = await tx.receipt.count({ where: { organizationId: actor.organizationId } });
-    const receipt = await tx.receipt.create({ data: { organizationId: actor.organizationId, number: `GR-${String(count + 1).padStart(5, "0")}`, locationId: loc.id, idempotencyKey: i.idempotencyKey, receivedById: actor.userId, freightCost: i.freightCost, dutyCost: i.dutyCost, currency: po.currency } });
+    const receipt = await tx.receipt.create({ data: { organizationId: actor.organizationId, number: `GR-${String(count + 1).padStart(5, "0")}`, locationId: loc.id, idempotencyKey: i.idempotencyKey, receivedById: actor.userId, receivedAt: i.receivedAt, freightCost: i.freightCost, dutyCost: i.dutyCost, currency: po.currency } });
     const landedPool = D(i.freightCost).plus(i.dutyCost).toString();
     const weights = lines.map((l) => {
       const pl = po.lines.find((x) => x.id === l.poLineId)!;
@@ -251,11 +252,11 @@ export async function receivePurchaseOrder(actor: Actor, input: z.input<typeof r
       await tx.receiptLine.create({ data: { receiptId: receipt.id, poLineId: pl.id, acceptedQty: l.acceptedQty, rejectedQty: l.rejectedQty, allocatedLandedCost: alloc[idx].toString() } });
       await tx.poLine.update({ where: { id: pl.id }, data: { receivedQty: { increment: l.acceptedQty }, rejectedQty: { increment: l.rejectedQty } } });
       if (l.acceptedQty > 0) {
-        await postMovement(tx, actor, { idempotencyKey: `receipt:${receipt.id}:${pl.id}:ok`, type: "RECEIPT", skuId: pl.skuId, locationId: loc.id, condition: "SELLABLE", quantity: l.acceptedQty, unitCost: unitCost.toString(), currency: po.currency, sourceType: "receipt", sourceId: receipt.id });
+        await postMovement(tx, actor, { idempotencyKey: `receipt:${receipt.id}:${pl.id}:ok`, type: "RECEIPT", skuId: pl.skuId, locationId: loc.id, condition: "SELLABLE", quantity: l.acceptedQty, unitCost: unitCost.toString(), currency: po.currency, sourceType: "receipt", sourceId: receipt.id, postedAt: i.receivedAt });
         await tx.costLayer.create({ data: { organizationId: actor.organizationId, skuId: pl.skuId, sourceType: "receipt", sourceId: receipt.id, quantity: l.acceptedQty, unitCost: unitCost.toString(), currency: po.currency } });
       }
       // Rejected/damaged units go to quarantine: not available to sell.
-      if (l.rejectedQty > 0) await postMovement(tx, actor, { idempotencyKey: `receipt:${receipt.id}:${pl.id}:qc`, type: "RECEIPT", skuId: pl.skuId, locationId: loc.id, condition: "QUARANTINE", quantity: l.rejectedQty, unitCost: unitCost.toString(), currency: po.currency, sourceType: "receipt", sourceId: receipt.id, reason: "Failed inspection" });
+      if (l.rejectedQty > 0) await postMovement(tx, actor, { idempotencyKey: `receipt:${receipt.id}:${pl.id}:qc`, type: "RECEIPT", skuId: pl.skuId, locationId: loc.id, condition: "QUARANTINE", quantity: l.rejectedQty, unitCost: unitCost.toString(), currency: po.currency, sourceType: "receipt", sourceId: receipt.id, reason: "Failed inspection", postedAt: i.receivedAt });
     }
     const after = await tx.poLine.findMany({ where: { purchaseOrderId: po.id } });
     const open = after.reduce((a, l) => a + (l.quantity - l.receivedQty - l.rejectedQty - l.cancelledQty), 0);

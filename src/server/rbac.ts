@@ -52,7 +52,7 @@ export const ROLE_MATRIX: Record<string, { name: string; description: string; pe
   finance: {
     name: "Finance",
     description: "Costs, budgets and reconciliations",
-    permissions: [...rw("finance"), ...rw("budget"), ...rw("cash"), "finance_sensitive:read", "budget:approve", "finance:approve", ...ro("sales", "purchase_order", "inventory", "dashboard", "approval", "document", "document_restricted", "audit"), "sales:export", "inventory:export"],
+    permissions: [...rw("finance"), ...rw("budget"), ...rw("cash"), "finance_sensitive:read", "document:create", "document:edit", "budget:approve", "finance:approve", ...ro("sales", "purchase_order", "inventory", "dashboard", "approval", "document", "document_restricted", "audit"), "sales:export", "inventory:export"],
   },
   marketing: {
     name: "Marketing",

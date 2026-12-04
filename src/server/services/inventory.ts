@@ -46,6 +46,7 @@ export interface PostMovement {
   transferId?: string;
   reversesId?: string;
   reason?: string;
+  postedAt?: Date; // source event timestamp for imports
 }
 /** Idempotent post: a replayed key returns the existing movement without double counting. */
 export async function postMovement(tx: Tx, actor: Actor, m: PostMovement, opts: { allowNegative?: boolean } = {}) {

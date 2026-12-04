@@ -51,7 +51,7 @@ describe("Phase 2 — procurement & inventory", () => {
     await advanceProduction(prod, mo.id, "CUTTING");
     await expect(advanceProduction(prod, mo.id, "CONFIRMED")).rejects.toThrow(/explanation/);
 
-    const line = approved.id && (await prisma.poLine.findFirstOrThrow({ where: { purchaseOrderId: po.id } }));
+    const line = await prisma.poLine.findFirstOrThrow({ where: { purchaseOrderId: po.id } });
     const key = "gr-test-0001";
     const input = { purchaseOrderId: po.id, locationId: t.locs["WH-YVN"], idempotencyKey: key, freightCost: "130", dutyCost: "0", lines: [{ poLineId: line.id, acceptedQty: 60, rejectedQty: 5 }] };
     await receivePurchaseOrder(prod, input);
@@ -111,11 +111,9 @@ describe("Phase 2 — procurement & inventory", () => {
     await expect(createTransfer(store, { skuId: sku, fromLocationId: WH, toLocationId: ST, quantity: 1, idempotencyKey: "tr-x" })).rejects.toThrow(/permission|scope/);
 
     // concurrent orders cannot oversell: 40 available, two orders of 25 at once
-    const mk = (id: string) => ingestOrder(ceo.permissions.has("sales:create") ? ceo : merch, { externalId: id, channelCode: "WEB", orderedAt: "2027-01-05T10:00:00Z", lines: [{ skuCode: t.skus[0].code, quantity: 25, unitPrice: "120", discount: "600", taxRate: "0.2" }] });
     const admin = (await buildActor((await prisma.user.findFirstOrThrow({ where: { email: { startsWith: "admin+" }, memberships: { some: { organizationId: t.org.id } } } })).id, t.org.id))!;
     const results = await Promise.allSettled([ingestOrder(admin, { externalId: "W-1", channelCode: "WEB", orderedAt: "2027-01-05T10:00:00Z", lines: [{ skuCode: t.skus[0].code, quantity: 25, unitPrice: "120", discount: "600", taxRate: "0.2" }] }), ingestOrder(admin, { externalId: "W-2", channelCode: "WEB", orderedAt: "2027-01-05T10:00:00Z", lines: [{ skuCode: t.skus[0].code, quantity: 25, unitPrice: "120", discount: "600", taxRate: "0.2" }] })]);
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
-    void mk;
     // idempotent ingest
     const again = await ingestOrder(admin, { externalId: "W-1", channelCode: "WEB", orderedAt: "2027-01-05T10:00:00Z", lines: [{ skuCode: t.skus[0].code, quantity: 25, unitPrice: "120", discount: "600", taxRate: "0.2" }] }).catch(() => null);
     const order = await prisma.salesOrder.findFirstOrThrow({ where: { organizationId: t.org.id }, include: { lines: true } });

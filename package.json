@@ -13,8 +13,10 @@
     "db:migrate:dev": "prisma migrate dev",
     "db:reset": "prisma migrate reset --force --skip-seed",
     "db:seed": "tsx prisma/seed.ts",
+    "db:sync-roles": "tsx scripts/sync-roles.ts",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
+    "test:e2e": "node tests/e2e/workflows.mjs",
     "test:integration": "vitest run tests/integration"
   },
   "prisma": {
@@ -29,6 +31,7 @@
     "next": "^15.5.29",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -37,11 +40,12 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "playwright": "^1.65.2",
     "postcss": "^8.5.34",
     "prisma": "^6.19.3",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
+    "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }
 }

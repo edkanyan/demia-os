@@ -56,7 +56,7 @@ export async function ingestOrder(actor: Actor, input: z.input<typeof orderSchem
 }
 
 /** Fulfilment is the revenue-recognition event: posts SALE movements and captures COGS. */
-export async function fulfillOrder(actor: Actor, orderId: string) {
+export async function fulfillOrder(actor: Actor, orderId: string, at?: Date) {
   requirePermission(actor, "sales:create");
   return prisma.$transaction(async (tx) => {
     const o = await tx.salesOrder.findFirst({ where: { id: orderId, organizationId: actor.organizationId }, include: { lines: true } });
@@ -66,10 +66,10 @@ export async function fulfillOrder(actor: Actor, orderId: string) {
     for (const l of o.lines) {
       await tx.reservation.updateMany({ where: { orderLineId: l.id, status: "active" }, data: { status: "fulfilled" } });
       const cost = (await carryingCost(tx, l.skuId)) ?? D(0);
-      await postMovement(tx, actor, { idempotencyKey: `sale:${l.id}`, type: "SALE", skuId: l.skuId, locationId: o.locationId, condition: "SELLABLE", quantity: -l.quantity, unitCost: cost.toString(), currency: o.currency, sourceType: "order_line", sourceId: l.id });
+      await postMovement(tx, actor, { idempotencyKey: `sale:${l.id}`, type: "SALE", skuId: l.skuId, locationId: o.locationId, condition: "SELLABLE", quantity: -l.quantity, unitCost: cost.toString(), currency: o.currency, sourceType: "order_line", sourceId: l.id, postedAt: at });
       await tx.orderLine.update({ where: { id: l.id }, data: { unitCost: cost.toString() } });
     }
-    const updated = await tx.salesOrder.update({ where: { id: o.id }, data: { status: "FULFILLED", fulfilledAt: new Date() } });
+    const updated = await tx.salesOrder.update({ where: { id: o.id }, data: { status: "FULFILLED", fulfilledAt: at ?? new Date() } });
     await audit(tx, actor, { action: "order.fulfilled", resourceType: "sales_order", resourceId: o.id });
     return updated;
   });
@@ -88,7 +88,7 @@ export async function cancelOrder(actor: Actor, orderId: string, reason: string)
 }
 
 /** Return: restocked units re-enter sellable stock and reverse COGS; damaged units go to DAMAGED. */
-export async function returnLine(actor: Actor, r: { orderLineId: string; quantity: number; restock: boolean; reason?: string; idempotencyKey: string }) {
+export async function returnLine(actor: Actor, r: { orderLineId: string; quantity: number; restock: boolean; reason?: string; idempotencyKey: string; at?: Date }) {
   requirePermission(actor, "sales:create");
   return prisma.$transaction(async (tx) => {
     const dup = await tx.returnLine.findUnique({ where: { organizationId_idempotencyKey: { organizationId: actor.organizationId, idempotencyKey: r.idempotencyKey } } });
@@ -103,7 +103,7 @@ export async function returnLine(actor: Actor, r: { orderLineId: string; quantit
     const refundAmount = round2(perUnitNet.times(r.quantity));
     const refundTax = round2(perUnitTax.times(r.quantity));
     const rl = await tx.returnLine.create({ data: { organizationId: actor.organizationId, orderLineId: line.id, idempotencyKey: r.idempotencyKey, quantity: r.quantity, restock: r.restock, reason: r.reason, refundAmount: refundAmount.toString(), refundTax: refundTax.toString() } });
-    await postMovement(tx, actor, { idempotencyKey: `return:${rl.id}`, type: "RETURN", skuId: line.skuId, locationId: line.order.locationId, condition: r.restock ? "SELLABLE" : "DAMAGED", quantity: r.quantity, unitCost: (line.unitCost ?? 0).toString(), currency: line.order.currency, sourceType: "return_line", sourceId: rl.id, reason: r.reason });
+    await postMovement(tx, actor, { idempotencyKey: `return:${rl.id}`, type: "RETURN", skuId: line.skuId, locationId: line.order.locationId, condition: r.restock ? "SELLABLE" : "DAMAGED", quantity: r.quantity, unitCost: (line.unitCost ?? 0).toString(), currency: line.order.currency, sourceType: "return_line", sourceId: rl.id, reason: r.reason, postedAt: r.at });
     const newReturned = line.returnedQty + r.quantity;
     await tx.orderLine.update({ where: { id: line.id }, data: { returnedQty: newReturned } });
     const all = await tx.orderLine.findMany({ where: { orderId: line.orderId } });

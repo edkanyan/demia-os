@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/* DEMIA design system — brand from the DEMIA storefront (white ground, black type, one grotesk, no accent colour),
+   arranged with Apple-style surfaces: translucent chrome, large titles, soft radii, quiet depth. */
+@theme {
+  --font-sans: "Inter Tight", "Noto Sans Armenian", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  --color-paper: #ffffff;
+  --color-ink: #000000;
+  --color-ink-2: #1d1d1f;
+  --color-mute: #6b6b6b;
+  --color-faint: #a1a1a6;
+  --color-line: #e5e5e5;
+  --color-stone: #f4f4f4;
+  --color-canvas: #f5f5f7;
+  --color-ok: #1f7a4d;
+  --color-ok-bg: #e8f4ed;
+  --color-warn: #8a5a00;
+  --color-warn-bg: #fbf1dc;
+  --color-bad: #b42318;
+  --color-bad-bg: #fdecea;
+  --color-info: #1d4f91;
+  --color-info-bg: #e9f0fa;
+  --radius-card: 18px;
+  --shadow-card: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.04);
+  --shadow-pop: 0 12px 40px rgba(0,0,0,.12);
+}
+
+html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { background: var(--color-canvas); color: var(--color-ink-2); font-feature-settings: "tnum" 0; }
+.tabular { font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--color-mute); font-weight: 500; }
+.glass { background: rgba(255,255,255,.72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
+:focus-visible { outline: 2px solid #000; outline-offset: 2px; border-radius: 6px; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+.rise { animation: rise .5s cubic-bezier(.16,1,.3,1) both; }
+@media (prefers-reduced-motion: reduce) { .rise { animation: none } }
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+input, select, textarea { font: inherit; }

@@ -57,3 +57,21 @@ export async function seedUsers(db: PrismaClient, orgId: string, roles: Record<s
   }
   return users;
 }
+
+/** Bring every organisation's system roles in line with ROLE_MATRIX (adds and removes grants). Audited per org. */
+export async function syncRolePermissions(db: PrismaClient) {
+  await seedPermissions(db);
+  const permId = new Map((await db.permission.findMany()).map((p) => [`${p.resource}:${p.action}`, p.id]));
+  const roles = await db.role.findMany({ where: { key: { in: Object.keys(ROLE_MATRIX) } }, include: { permissions: true } });
+  let added = 0, removed = 0;
+  for (const r of roles) {
+    const want = new Set(ROLE_MATRIX[r.key].permissions.map((k) => permId.get(k)).filter(Boolean) as string[]);
+    const have = new Set(r.permissions.map((p) => p.permissionId));
+    const add = [...want].filter((id) => !have.has(id)), del = [...have].filter((id) => !want.has(id));
+    if (add.length) await db.rolePermission.createMany({ data: add.map((permissionId) => ({ roleId: r.id, permissionId })) });
+    if (del.length) await db.rolePermission.deleteMany({ where: { roleId: r.id, permissionId: { in: del } } });
+    if (add.length || del.length) await db.auditEvent.create({ data: { organizationId: r.organizationId, action: "role.permissions_synced", resourceType: "role", resourceId: r.id, after: { added: add.length, removed: del.length } } });
+    added += add.length; removed += del.length;
+  }
+  return { roles: roles.length, added, removed };
+}
